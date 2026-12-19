@@ -55,7 +55,7 @@ def reset():
 
 def _db():
     global _DB
-    if _DB is None:
+    if not _DB:                                          # nothing yet: looked for again
         raw = animlib.raw()
         rows = []
         for name, v in raw.items():

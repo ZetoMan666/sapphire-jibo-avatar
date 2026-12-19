@@ -121,20 +121,29 @@ def ring(query=None, **_):
 
 
 def _beside(name):
-    """<name>.py beside this plugin (route files are exec'd, so it is loaded by path, once)."""
+    """<name>.py beside this plugin. Route files are exec'd on their own, so "from . import" does not work here: the module
+    comes from the running hub's own package (2.59.1; the same one, so what Jibo sent is in it). With no hub, the plugin
+    folder is loaded as a package of its own, again whenever a file of it changes."""
+    import glob
+    import importlib
+    import importlib.machinery
+    import importlib.util
     import os
-    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), name + '.py')
-    stamp = os.path.getmtime(path)
-    key = '_jibo_avatar_' + name
-    mod = sys.modules.get(key)
-    if mod is None or getattr(mod, '_stamp', None) != stamp:      # reloaded when the plugin is updated
-        import importlib.util
-        spec = importlib.util.spec_from_file_location(key, path)
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        mod._stamp = stamp
-        sys.modules[key] = mod
-    return mod
+    hub = _hub()
+    package = type(hub).__module__.rpartition('.')[0] if hub else ''
+    if package:
+        try:
+            return importlib.import_module(package + '.' + name)
+        except ImportError:
+            pass
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    stamp = max(int(os.path.getmtime(f)) for f in glob.glob(os.path.join(here, '*.py')))
+    package = f'_jibo_avatar_page_{stamp}'
+    if package not in sys.modules:
+        spec = importlib.machinery.ModuleSpec(package, None, is_package=True)
+        spec.submodule_search_locations = [here]
+        sys.modules[package] = importlib.util.module_from_spec(spec)
+    return importlib.import_module(package + '.' + name)
 
 
 def _expressions():
