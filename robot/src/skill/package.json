@@ -1,12 +1,12 @@
 {
   "name": "sapphire-avatar",
-  "version": "2.19.0",
-  "description": "Sapphire Avatar - Jibo becomes the avatar of whoever you talk to in Sapphire, through the Jibo Avatar plugin on the PC (jibo SDK 15)",
+  "version": "2.19.1",
+  "description": "Sapphire Avatar - Jibo becomes the avatar of whoever you talk to in Sapphire, through the Jibo Avatar plugin on the PC (jibo SDK 13 and 15)",
   "jibo": {
     "main": "index.html",
     "display-name": "Sapphire Avatar"
   },
   "dependencies": {
-    "jibo": "^15.0.1"
+    "jibo": ">=13.0.4"
   }
 }

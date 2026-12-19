@@ -29,10 +29,11 @@ case "$MODE" in check|apply|undo) ;; *) die "use: check, apply or undo" ;; esac
 [ -d "$SKILLS" ] || die "no Skills folder at $SKILLS: is this a Jibo? Nothing was changed."
 case "$PC" in *[!A-Za-z0-9.:-]*) die "'$PC' is not an address. Nothing was changed." ;; esac
 
-# Jibo's SDK is not in this package: every Jibo already has it, inside his own skills. We need version 15 with his
+# Jibo's SDK is not in this package: every Jibo already has it, inside his own skills. We need version 13 (2018)
+# or 15 (2019), with his
 # animations. His main skill first, then any other.
 sdk_ok() {
-  case "$(version_of "$1/jibo")" in 15.*) ;; *) return 1 ;; esac
+  case "$(version_of "$1/jibo")" in 13.*|15.*) ;; *) return 1 ;; esac
   [ -f "$1/jibo-anim-db-animations/animdb.json" ] && [ -f "$1/ws/package.json" ]
 }
 SDK=
@@ -98,7 +99,7 @@ check)
   say "Sapphire Avatar $VERSION: check only, nothing is changed"
   say "  robot:       $(hostname)"
   if [ -n "$SDK" ]; then say "  SDK:         $(version_of "$SDK/jibo"), in $(dirname "$SDK" | sed "s|^$SKILLS/||")"
-  else say "  SDK:         version 15 not found (his main skill has: $(version_of "$SKILLS/@be/be/node_modules/jibo"))"; fi
+  else say "  SDK:         version 13 or 15 not found (his main skill has: $(version_of "$SKILLS/@be/be/node_modules/jibo"))"; fi
   case $MIC in
     open)   say "  microphone:  skills may use it" ;;
     closed) say "  microphone:  apply will allow skills to use it" ;;
@@ -112,12 +113,12 @@ check)
   else say "  skill:       $HAVE is installed; apply will replace it with $VERSION"; fi
   running && say "  now:         the skill is running: stop it before apply or undo"
   [ -f "$PENDING" ] && say "  restart:     Jibo has to be restarted once before he can hear you"
-  [ -n "$SDK" ] || die "this Jibo's software is too old for the skill (it needs SDK 15). Nothing was changed."
+  [ -n "$SDK" ] || die "this Jibo's software does not fit the skill (it needs SDK 13 or 15). Nothing was changed."
   say "OK: ready."
   ;;
 
 apply)
-  [ -n "$SDK" ] || die "this Jibo's software is too old for the skill (it needs SDK 15). Nothing was changed."
+  [ -n "$SDK" ] || die "this Jibo's software does not fit the skill (it needs SDK 13 or 15). Nothing was changed."
   running && die "Sapphire Avatar is running. Press Stop on http://<robot>:8779, then run apply again. Nothing was changed."
   FREE=$(df -Pk "$SKILLS" | awk 'NR==2{print $4}')
   [ "$FREE" -gt 51200 ] || die "less than 50 MB free on Jibo's disk. Nothing was changed."
