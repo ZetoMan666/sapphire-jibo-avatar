@@ -56,6 +56,12 @@ mic_patched() {
        b && /^[ \t]*ipc_key[ \t]/ {print "    ipc_gid audio"; print "    ipc_perm 0660"; b=0}' "$1"
 }
 
+# the setting is read when Jibo starts: really open the microphone as the skill's user for a second (nothing is kept)
+mic_waits() {
+  [ -n "$ROOT" ] && return 1
+  su jibo-skill -c "arecord -q -D as_sink -f S16_LE -r 16000 -c 2 -t raw -d 1" 2>/dev/null >/dev/null && return 1
+  return 0
+}
 running() {
   [ -n "$ROOT" ] && return 1
   for c in /proc/[0-9]*/cmdline; do
@@ -101,7 +107,7 @@ check)
   if [ -n "$SDK" ]; then say "  SDK:         $(version_of "$SDK/jibo"), in $(dirname "$SDK" | sed "s|^$SKILLS/||")"
   else say "  SDK:         version 13 or 15 not found (his main skill has: $(version_of "$SKILLS/@be/be/node_modules/jibo"))"; fi
   case $MIC in
-    open)   say "  microphone:  skills may use it" ;;
+    open)   if mic_waits; then say "  microphone:  switched on at the next start: RESTART JIBO once"; else say "  microphone:  skills may use it"; fi ;;
     closed) say "  microphone:  apply will allow skills to use it" ;;
     *)      say "  microphone:  unknown sound settings: Jibo will speak and move, but not hear you" ;;
   esac

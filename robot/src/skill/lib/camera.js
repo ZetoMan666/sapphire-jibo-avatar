@@ -2,6 +2,7 @@
 // Modes, one at a time (set(mode)):
 //   live   the LEFT camera's live video: POST 127.0.0.1:8486/media/streaming/start {enable, ip 127.0.0.1, port 5000},
 //          then TCP 127.0.0.1:5000 (WebM VP8 720p) relayed byte for byte to the hub: "JIBOBODY 1 cam <key> webm"
+//          2018 software (SDK 13) has no streaming (HTTP 404): there live is the left photo loop (2.19.2, 2026-12-19)
 //   left   photo loop from the left camera  } POST /media/photo {camera, type 1 = 640x360 preview, filters []} then
 //   right  photo loop from the right camera } GET /media/photo?id=; sent as "JIBOBODY 1 cam <key> jpeg": frames of
 //          4-byte big-endian length + JPEG. 2.15.1 (2026-12-16): the next photo only after the last one is here. Taken while it
@@ -43,6 +44,7 @@ class Camera {
         this.mode = 'off';
         this.token = null;               // the running job; a new set() replaces it
         this.streaming = false;          // the media service streams (live)
+        this.noStream = false;           // this Jibo's media service cannot stream: live = photos
         this.photoBusy = false;          // a photo is being taken
         this.socks = [];
         this.frames = 0;
@@ -63,7 +65,7 @@ class Camera {
                     if (mode === 'live') self.startLive(token); else self.startPhotos(token, PHOTO_CAMERA[mode], size === 'full' ? 2 : 1, !!size);
                     resolve({ ok: true });
                 };
-                if (self.streaming || mode === 'live') {
+                if (self.streaming || (mode === 'live' && !self.noStream)) {
                     self.streaming = false;
                     local('POST', '/media/streaming/control', {}, function () { setTimeout(next, STOP_GAP_MS); });
                 } else setTimeout(next, 200);
@@ -86,8 +88,14 @@ class Camera {
 
     startLive(token) {
         var self = this;
+        if (this.noStream) return this.startPhotos(token, PHOTO_CAMERA.left, 1, false);
         local('POST', '/media/streaming/start', { enable: true, ip: '127.0.0.1', port: String(STREAM_PORT) }, function (err) {
             if (token !== self.token) return;
+            if (err && err.message === 'HTTP 404') {
+                self.noStream = true;
+                self.log('camera: this Jibo has no live video: photos one after another instead');
+                return self.startPhotos(token, PHOTO_CAMERA.left, 1, false);
+            }
             if (err) { self.log('camera: live video did not start: ' + err.message); return; }
             self.streaming = true;
             var tries = 0;

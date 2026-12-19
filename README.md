@@ -81,7 +81,8 @@ Press **Stop** on the Skills page, then run the same file with `undo`. Restart J
 | `software does not fit the skill` | This Jibo has another SDK than 13 or 15. The skill cannot run on it. |
 | `Sapphire Avatar is running` | Press **Stop** on the Skills page first. |
 | Jibo keeps saying `Looking for Sapphire Plugin…` | Check that the plugin is on and the device is added, and that your firewall lets Python in. Then give him the computer's address: add it after `apply`, for example `sh install-on-jibo.sh <robot ip> apply 192.168.1.20`. On Windows, run `Install_on_Jibo.bat <robot ip> apply 192.168.1.20` in a terminal. |
-| He speaks but never hears you | Restart Jibo once after installing. Then check that **Ears on** is set. |
+| He speaks but never hears you | Restart Jibo once after installing: `check` tells you if he still needs it. Then check that **Ears on** is set. |
+| Live video is less smooth than you expect | The 2018 software has no live video, so Jibo sends photos one after another instead. |
 | His motors do not move | Press **Re-Index** in the device's Body settings. |
 | Anything else | Sapphire's log has lines starting with `[JIBO]` that say what happened. |
 

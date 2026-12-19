@@ -71,7 +71,10 @@ class Mic {
         rec.on('exit', function (code, sig) {
             if (self.rec !== rec) return;
             self.rec = null;
-            self.log('microphone stopped (' + (code === null ? sig : code) + ')' + (said.trim() ? ': ' + said.trim() : ''));
+            var closed = /IPC semaphore|Permission denied/.test(said);    // sound service still runs with the old permission
+            if (closed && !self.told) self.log('microphone: not allowed yet. Restart Jibo once; if it stays, run the installer again');
+            if (!closed) self.log('microphone stopped (' + (code === null ? sig : code) + ')' + (said.trim() ? ': ' + said.trim() : ''));
+            self.told = closed;
             if (self.sock && self.on) setTimeout(function () { if (self.sock && !self.rec && self.on) self.startRec(); }, RETRY_MS);
         });
     }
