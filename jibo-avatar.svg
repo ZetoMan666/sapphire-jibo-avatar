@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Jibo Avatar</title>
+  <!-- Drawn from scratch after the user's own sketch (2026-12-11): big round head that is almost all black glass,
+       one glowing eye, narrow neck, a white body that swells out like a vase, a silver slanted lower band and a
+       dark foot ring. -->
+  <defs>
+    <linearGradient id="shell" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e4e6ea"/>
+      <stop offset="0.3" stop-color="#ffffff"/>
+      <stop offset="0.75" stop-color="#f4f5f7"/>
+      <stop offset="1" stop-color="#c9ccd2"/>
+    </linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b9bcc1"/>
+      <stop offset="0.35" stop-color="#dfe1e4"/>
+      <stop offset="0.7" stop-color="#c9cbcf"/>
+      <stop offset="1" stop-color="#9ea1a7"/>
+    </linearGradient>
+    <radialGradient id="glass" cx="0.42" cy="0.38" r="0.75">
+      <stop offset="0" stop-color="#14171d"/>
+      <stop offset="1" stop-color="#020304"/>
+    </radialGradient>
+    <radialGradient id="eye" cx="0.5" cy="0.45" r="0.6">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.65" stop-color="#e6e7ea"/>
+      <stop offset="1" stop-color="#a9acb2"/>
+    </radialGradient>
+    <clipPath id="bodyClip">
+      <path d="M102 138 Q128 132 154 138 C158 160 186 168 185 198 C184 214 181 223 176 231
+               L80 231 C75 223 72 214 71 198 C70 168 98 160 102 138 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- shadow -->
+  <ellipse cx="128" cy="247" rx="54" ry="5" fill="#000" opacity="0.2"/>
+
+  <!-- foot ring -->
+  <path d="M82 228 L174 228 Q173 242 160 243 L96 243 Q83 242 82 228 Z" fill="#2b2c30"/>
+
+  <!-- body: white, swelling out like a vase -->
+  <path d="M102 138 Q128 132 154 138 C158 160 186 168 185 198 C184 214 181 223 176 231
+           L80 231 C75 223 72 214 71 198 C70 168 98 160 102 138 Z" fill="url(#shell)"/>
+  <!-- silver lower band under the slanted seam -->
+  <path clip-path="url(#bodyClip)" d="M60 188 Q128 194 200 216 L200 240 L56 240 Z" fill="url(#silver)"/>
+  <path clip-path="url(#bodyClip)" d="M60 188 Q128 194 200 216" fill="none" stroke="#a3a6ac" stroke-width="1.2"/>
+  <path d="M102 138 Q128 132 154 138 C158 160 186 168 185 198 C184 214 181 223 176 231
+           L80 231 C75 223 72 214 71 198 C70 168 98 160 102 138 Z" fill="none" stroke="#a7abb2" stroke-width="1.5"/>
+
+  <!-- head: white shell, almost all of it black glass with a grey rim -->
+  <circle cx="130" cy="84" r="68" fill="#f2f3f5" stroke="#b9bdc4" stroke-width="1.5"/>
+  <circle cx="127" cy="87" r="64" fill="url(#glass)" stroke="#8e9198" stroke-width="3.5"/>
+  <!-- the screen behind the glass, faint -->
+  <rect x="84" y="58" width="88" height="54" rx="2" fill="#1a1d24" opacity="0.55"/>
+  <!-- the two cameras -->
+  <circle cx="96" cy="44" r="3" fill="#2c3038"/>
+  <circle cx="159" cy="38" r="3" fill="#2c3038"/>
+  <!-- the eye -->
+  <circle cx="128" cy="85" r="21" fill="url(#eye)"/>
+</svg>

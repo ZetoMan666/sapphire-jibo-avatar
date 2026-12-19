@@ -1,0 +1,419 @@
+{
+  "name": "jibo",
+  "short_display_name": "Jibo Avatar",
+  "version": "2.59.0",
+  "description": "Jibo the robot as the avatar of whoever you talk to in Sapphire: their voice from his speaker, their wake word heard by his ears, their feelings on his eye, his light ring, his camera and his body. Runs with the Sapphire Avatar skill on the robot.",
+  "author": "JiboWork",
+  "icon": "👁️",
+  "min_core_version": "2.16.0",
+  "platforms": [
+    "win32",
+    "linux"
+  ],
+  "capabilities": {
+    "devices": [
+      {
+        "driver": "jibo",
+        "label": "Jibo Avatar",
+        "kind": "Jibo",
+        "icon": "👁️",
+        "module": "device_driver.py",
+        "capabilities": [
+          "mic",
+          "camera",
+          "ptz",
+          "face",
+          "speaker",
+          "light",
+          "touch"
+        ],
+        "presence": true,
+        "config_schema": [
+          {
+            "key": "which",
+            "type": "found",
+            "many": false,
+            "tab": "Status",
+            "label": "Which Jibo",
+            "all_label": "Whichever Jibo joins",
+            "help": "Jibos running the Sapphire Avatar skill join this computer by themselves; pick one to make this device that robot."
+          },
+          {
+            "key": "ears_enabled",
+            "type": "boolean",
+            "default": true,
+            "capability": "mic",
+            "label": "Ears on",
+            "help": "On: Jibo's microphone streams to this computer, he hears the wake word, and you can talk with the AI through him. Off: his microphone is not used at all. To watch the sound level and wake word, open Apps › Jibo Avatar."
+          },
+          {
+            "key": "wake_model",
+            "type": "select",
+            "dynamic": true,
+            "label": "Wakes up to",
+            "capability": "mic",
+            "default": "hey_sapphire",
+            "help": "The word Jibo answers to, from your wake word library (Settings › Wakeword). Train your own with the Wakeword Maker and it shows up here."
+          },
+          {
+            "key": "wake_threshold",
+            "type": "number",
+            "label": "Wake word sensitivity",
+            "capability": "mic",
+            "default": 0.5,
+            "min": 0.1,
+            "max": 0.95,
+            "step": 0.05,
+            "help": "Wake word score needed (0.1 hears everything, 0.95 hardly anything). 0.5 is the usual default."
+          },
+          {
+            "key": "talk_quiet",
+            "type": "number",
+            "label": "Conversation ends after",
+            "capability": "mic",
+            "default": 15,
+            "min": 10,
+            "max": 120,
+            "step": 5,
+            "help": "Seconds of quiet. After each answer Jibo keeps listening without the wake word; the conversation ends after this long without anyone speaking, or when you say goodbye."
+          },
+          {
+            "key": "chat",
+            "type": "string",
+            "label": "Talks in chat",
+            "capability": "mic",
+            "help": "The chat what Jibo hears lands in, and where the answers are kept (default: a chat of his own, 'Jibo'). Empty = the last chat used. A name that is not a chat yet is made when you save. While this plugin is on, a short Jibo note is added once to that chat's Custom Context; remove or edit it there as you like.",
+            "default": "Jibo"
+          },
+          {
+            "key": "camera_enabled",
+            "type": "boolean",
+            "default": true,
+            "capability": "camera",
+            "label": "Cameras on",
+            "help": "Off: Jibo's cameras are never used by this plugin. On: they can be watched on Apps › Jibo Avatar, and the AI you talk to can take a picture to see."
+          },
+          {
+            "key": "curious",
+            "type": "select",
+            "capability": "camera",
+            "label": "When on his own",
+            "default": "sometimes",
+            "options": [
+              {
+                "value": "off",
+                "label": "Stays still (holds his spot)"
+              },
+              {
+                "value": "sometimes",
+                "label": "Curious sometimes (every few minutes)"
+              },
+              {
+                "value": "often",
+                "label": "Curious often (every minute or two)"
+              },
+              {
+                "value": "always",
+                "label": "Curious always (every few seconds)"
+              }
+            ],
+            "help": "When nobody talks to him for a while, Jibo looks around with his own look-at moves (Body on), takes a picture (Camera on) and the AI thinks aloud to itself very softly about what it sees, maybe looking things up first. It may ask to look somewhere else next. Talk to him then and he answers without the wake word; a sound, a movement or a face makes him look, and he may start a talk himself. Saying the wake word stops it at once. When nothing happens for 15 to 30 minutes, or it is dark for a minute, he falls asleep; any sound, movement, face, touch or the wake word wakes him. 'Stays still' never sleeps and needs the wake word: it keeps him facing the way he faces now, or the way you last told him to turn or look: he never turns by himself, and after a conversation he goes back to that spot."
+          },
+          {
+            "key": "notices",
+            "type": "select",
+            "capability": "camera",
+            "label": "Sounds, movement and faces",
+            "default": "track",
+            "options": [
+              {
+                "value": "off",
+                "label": "Ignores all"
+              },
+              {
+                "value": "track",
+                "label": "Responds to all movement, sound and faces"
+              }
+            ],
+            "help": "When nobody talks to him, Jibo turns to sounds, movement and faces and keeps following them with his own look-at (Body on). He takes a quick picture (Camera on) and may say something to you about it or greet a new face, then listens without the wake word (less often while nobody answers). 'Ignores all' also means he needs the wake word. When he 'Stays still' he does not turn: he keeps watch from his spot and only says what he notices."
+          },
+          {
+            "key": "voice_enabled",
+            "type": "boolean",
+            "default": true,
+            "capability": "speaker",
+            "label": "Voice on",
+            "help": "On: the AI you talk to can speak from Jibo's speaker in its own voice. Off: nothing is played on Jibo. To hear it, open Apps › Jibo Avatar › Voice."
+          },
+          {
+            "key": "jibo_volume",
+            "type": "number",
+            "default": 7,
+            "min": 1,
+            "max": 10,
+            "step": 1,
+            "capability": "speaker",
+            "label": "Jibo's Volume",
+            "help": "Jibo's own volume, 1 to 10: the same one \"Hey Jibo, volume 5\" sets, so it covers everything he plays, the AI's voice too. The slider shows what Jibo is set to now and changes him as you move it."
+          },
+          {
+            "key": "voice_mood",
+            "type": "select",
+            "capability": "speaker",
+            "label": "Voice shows feelings",
+            "default": "subtle",
+            "options": [
+              {
+                "value": "off",
+                "label": "Off (every sentence in his normal voice)"
+              },
+              {
+                "value": "subtle",
+                "label": "Subtle"
+              },
+              {
+                "value": "strong",
+                "label": "Strong"
+              }
+            ],
+            "help": "Each sentence is spoken in the feeling his light ring shows for it: excited a little faster and higher, sad slower, lower and softer, angry louder, love soft and slow, scared with a slight tremble. His eye and body show the same feeling when it starts."
+          },
+          {
+            "key": "body_enabled",
+            "type": "boolean",
+            "default": true,
+            "capability": "ptz",
+            "label": "Body on",
+            "help": "On: Jibo's motors can move (his own animations and look-at moves; never raw speed commands). Off: his motors are never moved by this plugin. To try the moves, open Apps › Jibo Avatar › Body."
+          },
+          {
+            "key": "idle_moves",
+            "type": "select",
+            "capability": "ptz",
+            "label": "Idle animations",
+            "default": "sometimes",
+            "options": [
+              {
+                "value": "off",
+                "label": "Off"
+              },
+              {
+                "value": "sometimes",
+                "label": "Sometimes (every few minutes)"
+              },
+              {
+                "value": "often",
+                "label": "Often (about every minute)"
+              }
+            ],
+            "help": "Jibo's own little animations (he shifts, stretches, plays pong, flies a kite) while nobody talks to him, with his eye and, with Body on, his motors. By himself he plays only silent ones. The wake word, a touch or any other move ends it. Not while he sleeps, nor when 'When on his own' is Stays still. Off: only when you ask (\"play pong\", \"do something funny\") or the AI does it. To try them all, open Apps › Jibo Avatar › Eye."
+          },
+          {
+            "key": "thinking_moves",
+            "type": "select",
+            "capability": "ptz",
+            "label": "While thinking",
+            "default": "all",
+            "options": [
+              {
+                "value": "off",
+                "label": "Off (still and dark)"
+              },
+              {
+                "value": "light",
+                "label": "Light only (the ring breathes)"
+              },
+              {
+                "value": "all",
+                "label": "Light and moves"
+              }
+            ],
+            "help": "While the AI thinks, before Jibo answers: his ring breathes slowly in violet with little sparks of thought (magenta while a tool runs), and with Light and moves his eye thinks and he fidgets a little now and then (with Body on, one of his own thinking animations, a glance or a shift; never while a tool runs, nor when 'When on his own' is Stays still). His first word ends it."
+          },
+          {
+            "key": "body_reindex",
+            "type": "string",
+            "widget": "button",
+            "capability": "ptz",
+            "label": "Re-Index",
+            "button_label": "Re-Index",
+            "action": "/api/plugin/jibo/test/reindex",
+            "action_mode": "display",
+            "help": "Fixes motor problems (stuck, not moving, or not facing his center) without restarting the skill: Jibo turns to find his center again. Takes up to a minute."
+          },
+          {
+            "key": "light_enabled",
+            "type": "boolean",
+            "default": true,
+            "capability": "light",
+            "label": "Light ring on",
+            "help": "Off: the ring stays dark and nothing can light it. To try colours and effects, open Apps › Jibo Avatar."
+          },
+          {
+            "key": "touch_enabled",
+            "type": "boolean",
+            "default": true,
+            "capability": "touch",
+            "label": "Touch on",
+            "help": "Off: the touch pads on Jibo's head are not read. On: he feels taps, pats, strokes and a resting hand; his eye reacts, the AI answers, then listens without the wake word. A tap while he talks or moves stops him. The lights below show which pads are touched. The switch works at once; Save keeps it."
+          },
+          {
+            "key": "eye_enabled",
+            "type": "boolean",
+            "default": true,
+            "capability": "face",
+            "label": "Eye expressions on",
+            "help": "Off: Jibo's eye stays his own (blinks and looks) and nothing plays feelings or emoji on it. To try them, open Apps › Jibo Avatar."
+          }
+        ]
+      }
+    ],
+    "app": {
+      "label": "Jibo Avatar",
+      "icon": "👁️",
+      "description": "Try Jibo's parts by hand: ears, eye, voice, light ring, cameras and body. Tests run only while the page is open."
+    },
+    "routes": [
+      {
+        "method": "GET",
+        "path": "test/robots",
+        "handler": "routes/test.py:robots",
+        "live": true
+      },
+      {
+        "method": "GET",
+        "path": "test/ring",
+        "handler": "routes/test.py:ring",
+        "live": true
+      },
+      {
+        "method": "GET",
+        "path": "test/eye",
+        "handler": "routes/test.py:eye",
+        "live": true
+      },
+      {
+        "method": "GET",
+        "path": "test/eyes",
+        "handler": "routes/test.py:eyes",
+        "live": true
+      },
+      {
+        "method": "GET",
+        "path": "test/idle",
+        "handler": "routes/test.py:idle",
+        "live": true
+      },
+      {
+        "method": "GET",
+        "path": "test/ears",
+        "handler": "routes/test.py:ears",
+        "live": true
+      },
+      {
+        "method": "GET",
+        "path": "test/voice",
+        "handler": "routes/test.py:voice",
+        "live": true
+      },
+      {
+        "method": "GET",
+        "path": "test/sounds",
+        "handler": "routes/test.py:sounds",
+        "live": true
+      },
+      {
+        "method": "GET",
+        "path": "test/moods",
+        "handler": "routes/test.py:moods",
+        "live": true
+      },
+      {
+        "method": "GET",
+        "path": "test/mood_save",
+        "handler": "routes/test.py:mood_save",
+        "live": true
+      },
+      {
+        "method": "GET",
+        "path": "test/volume",
+        "handler": "routes/test.py:volume",
+        "live": true
+      },
+      {
+        "method": "GET",
+        "path": "test/touch",
+        "handler": "routes/test.py:touch",
+        "live": true
+      },
+      {
+        "method": "GET",
+        "path": "test/hush",
+        "handler": "routes/test.py:hush",
+        "live": true
+      },
+      {
+        "method": "GET",
+        "path": "test/body",
+        "handler": "routes/test.py:body",
+        "live": true
+      },
+      {
+        "method": "GET",
+        "path": "test/reindex",
+        "handler": "routes/test.py:reindex",
+        "live": true
+      },
+      {
+        "method": "GET",
+        "path": "test/camera",
+        "handler": "routes/test.py:camera",
+        "live": true
+      },
+      {
+        "method": "GET",
+        "path": "test/frame",
+        "handler": "routes/test.py:frame",
+        "media": true
+      },
+      {
+        "method": "GET",
+        "path": "test/photo",
+        "handler": "routes/test.py:photo",
+        "media": true
+      },
+      {
+        "method": "GET",
+        "path": "test/alive",
+        "handler": "routes/test.py:alive",
+        "live": true
+      },
+      {
+        "method": "GET",
+        "path": "test/stop",
+        "handler": "routes/test.py:stop",
+        "live": true
+      }
+    ],
+    "hooks": {
+      "tts_stream_start": "hooks/speech.py",
+      "tts_chunk_text": "hooks/speech.py",
+      "tts_stream_end": "hooks/speech.py",
+      "ghost_inject": "hooks/body.py",
+      "pre_execute": "hooks/action.py",
+      "post_llm": "hooks/photo.py",
+      "post_execute": "hooks/screen.py"
+    }
+  },
+  "extra": {
+    "label": "Live video (PyAV)",
+    "pip": [
+      "av>=12"
+    ],
+    "modules": [
+      "av"
+    ],
+    "note": "Decodes Jibo's left camera live video for the Jibo Avatar page. Without it the left and right cameras still work as photo loops. About 30 MB."
+  },
+  "privacy_aware": true
+}
