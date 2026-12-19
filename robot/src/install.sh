@@ -73,7 +73,7 @@ running() {
 # the announcement of the plugin is an incoming UDP message; in most modes Jibo's firewall refuses those
 firewalled() { [ -z "$ROOT" ] && iptables -S INPUT 2>/dev/null | grep -qE -- '-j (REJECT|DROP)|^-P INPUT DROP'; }
 
-MP= ; WAS_RO=
+MP= ; WAS_RO= ; BUSY=
 open_disk() {                              # $1 = a file on the disk to open for writing; closed again on any exit
   [ -n "$ROOT" ] && return 0
   MP=$(df -P "$1" | awk 'NR==2{print $6}')
@@ -84,7 +84,7 @@ close_disk() {
   sync
   [ -n "$WAS_RO" ] || return 0
   WAS_RO=
-  mount -o remount,ro "$MP" || say "NOTE: $MP is still writable; a restart sets it back to read-only."
+  mount -o remount,ro "$MP" 2>/dev/null || BUSY=$MP      # a service still has a removed file open
 }
 put_asound() {                             # $1 = the new file; switched in one step
   open_disk "$ASOUND" || return 1
@@ -267,4 +267,5 @@ undo)
   say "DONE: Sapphire Avatar is off this Jibo. Restart him once."
   ;;
 esac
+[ -z "$BUSY" ] || say "The restart matters: until then Jibo's system disk stays writable, because he still has a file open. That is harmless."
 exit 0

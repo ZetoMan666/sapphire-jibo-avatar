@@ -13,10 +13,10 @@ They talk to each other over your home network only.
 
 ## What you need
 
-- **Sapphire 2.16 or newer**, working on your computer, with a voice and speech recognition set up.
+- **Sapphire 2.16 or newer**, working on your Windows or Linux computer, with a voice and speech recognition set up.
 - A Jibo with **root SSH access**, and its root password. This package does not unlock a robot.
 - Jibo's Skills page opening at `http://<robot ip>:8779`.
-- Jibo software with **SDK 15** (2019), or **SDK 13** (2018, still being tested). Run `check` to find out: it changes nothing. Other versions are refused.
+- Jibo software with **SDK 15** (2019), or **SDK 13** (2018). Run `check` to find out: it changes nothing. Other versions are refused.
 - Jibo and the computer on the same network.
 - Windows 10 or 11, macOS or Linux to run the robot installer.
 - If Sapphire runs inside WSL: Python for Windows as well ([python.org](https://www.python.org)).
@@ -64,7 +64,7 @@ His settings are in **System > Devices > Jibo Avatar**. To try each part by hand
 
 ## Update
 
-- **Plugin:** Settings > Plugins > **Check Updates**.
+- **Plugin:** if you installed it from the GitHub address, Settings > Plugins > **Check Updates**. If you used a .zip, install the new .zip the same way; your settings stay.
 - **Skill:** press **Stop** on the Skills page, download the new package and run `apply` again.
 
 ## Take it off

@@ -1,9 +1,10 @@
 {
   "name": "jibo",
   "short_display_name": "Jibo Avatar",
-  "version": "2.59.1",
+  "version": "2.59.2",
   "description": "Jibo the robot as the avatar of whoever you talk to in Sapphire: their voice from his speaker, their wake word heard by his ears, their feelings on his eye, his light ring, his camera and his body. Runs with the Sapphire Avatar skill on the robot.",
   "author": "JiboWork",
+  "url": "https://github.com/ZetoMan666/sapphire-jibo-avatar",
   "icon": "👁️",
   "min_core_version": "2.16.0",
   "platforms": [
