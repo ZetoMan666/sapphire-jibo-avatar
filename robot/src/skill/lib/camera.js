@@ -2,7 +2,9 @@
 // Modes, one at a time (set(mode)):
 //   live   the LEFT camera's live video: POST 127.0.0.1:8486/media/streaming/start {enable, ip 127.0.0.1, port 5000},
 //          then TCP 127.0.0.1:5000 (WebM VP8 720p) relayed byte for byte to the hub: "JIBOBODY 1 cam <key> webm"
-//          2018 software (SDK 13) has no streaming (HTTP 404): there live is the left photo loop (2.19.2, 2026-12-19)
+//          2018 software (SDK 13) answers 404 there; it has POST /media/stream {enable: true | false}, always port 5000
+//          of the address in the Host header. It needs GStreamer's webmmux and vorbisenc, which the installer adds
+//          (2.20.0, 2026-12-19). Without them, or when the video never opens, live is the left photo loop.
 //   left   photo loop from the left camera  } POST /media/photo {camera, type 1 = 640x360 preview, filters []} then
 //   right  photo loop from the right camera } GET /media/photo?id=; sent as "JIBOBODY 1 cam <key> jpeg": frames of
 //          4-byte big-endian length + JPEG. 2.15.1 (2026-12-16): the next photo only after the last one is here. Taken while it
@@ -15,9 +17,10 @@
 // gives the service STOP_GAP_MS before the next job. The camera never streams anywhere but this robot's own
 // 127.0.0.1 and the hub. Reused from jibo-call (JiboWork/localserver/robot/call_client.js).
 'use strict';
-var net = require('net'), http = require('http');
+var net = require('net'), http = require('http'), fs = require('fs');
 
 var STREAM_PORT = 5000;
+var GST = '/usr/lib/gstreamer-1.0/', GST_NEEDED = ['libgstmatroska.so', 'libgstvorbis.so'];
 var STOP_GAP_MS = 1500;
 var PHOTO_CAMERA = { left: 0, right: 1 };
 
@@ -44,7 +47,7 @@ class Camera {
         this.mode = 'off';
         this.token = null;               // the running job; a new set() replaces it
         this.streaming = false;          // the media service streams (live)
-        this.noStream = false;           // this Jibo's media service cannot stream: live = photos
+        this.api = '2019';               // how live video starts here: '2019', '2018' or 'photos' (found out at the first live)
         this.photoBusy = false;          // a photo is being taken
         this.socks = [];
         this.frames = 0;
@@ -65,15 +68,25 @@ class Camera {
                     if (mode === 'live') self.startLive(token); else self.startPhotos(token, PHOTO_CAMERA[mode], size === 'full' ? 2 : 1, !!size);
                     resolve({ ok: true });
                 };
-                if (self.streaming || (mode === 'live' && !self.noStream)) {
-                    self.streaming = false;
-                    local('POST', '/media/streaming/control', {}, function () { setTimeout(next, STOP_GAP_MS); });
+                if (self.streaming || (mode === 'live' && self.api !== 'photos')) {
+                    self.stopStream(function () { setTimeout(next, STOP_GAP_MS); });
                 } else setTimeout(next, 200);
             })();
         });
     }
 
     off() { return this.set('off'); }
+
+    stopStream(cb) {
+        this.streaming = false;
+        if (this.api === '2018') local('POST', '/media/stream', { enable: false }, cb);
+        else local('POST', '/media/streaming/control', {}, cb);
+    }
+    photosInstead(token, why) {
+        this.api = 'photos';
+        this.log('camera: no live video on this Jibo (' + why + '): photos one after another instead');
+        this.startPhotos(token, PHOTO_CAMERA.left, 1, false);
+    }
 
     upSocket(kind) {
         var c = this.client;
@@ -88,14 +101,17 @@ class Camera {
 
     startLive(token) {
         var self = this;
-        if (this.noStream) return this.startPhotos(token, PHOTO_CAMERA.left, 1, false);
-        local('POST', '/media/streaming/start', { enable: true, ip: '127.0.0.1', port: String(STREAM_PORT) }, function (err) {
-            if (token !== self.token) return;
-            if (err && err.message === 'HTTP 404') {
-                self.noStream = true;
-                self.log('camera: this Jibo has no live video: photos one after another instead');
-                return self.startPhotos(token, PHOTO_CAMERA.left, 1, false);
+        if (this.api === 'photos') return this.startPhotos(token, PHOTO_CAMERA.left, 1, false);
+        var old = this.api === '2018';
+        local('POST', old ? '/media/stream' : '/media/streaming/start',
+            old ? { enable: true } : { enable: true, ip: '127.0.0.1', port: String(STREAM_PORT) }, function (err) {
+            if (token !== self.token) { if (!err) self.stopStream(function () {}); return; }
+            if (err && !old && err.message === 'HTTP 404') {
+                if (!GST_NEEDED.every(function (f) { return fs.existsSync(GST + f); })) return self.photosInstead(token, 'run the installer again');
+                self.api = '2018';
+                return self.startLive(token);
             }
+            if (err && old) return self.photosInstead(token, err.message);
             if (err) { self.log('camera: live video did not start: ' + err.message); return; }
             self.streaming = true;
             var tries = 0;
@@ -106,6 +122,7 @@ class Camera {
                     cam.destroy();
                     if (token !== self.token) return;
                     if (++tries < 20) return setTimeout(open, 250);
+                    if (old) return self.stopStream(function () { setTimeout(function () { if (token === self.token) self.photosInstead(token, 'it never opened'); }, STOP_GAP_MS); });
                     self.log('camera: the live video never opened');
                 });
                 cam.on('connect', function () {
@@ -163,7 +180,7 @@ class Camera {
     stopNow() {
         this.token = null; this.mode = 'off';
         this.closeSocks();
-        if (this.streaming) { this.streaming = false; local('POST', '/media/streaming/control', {}, function () {}); }
+        if (this.streaming) this.stopStream(function () {});
     }
 }
 

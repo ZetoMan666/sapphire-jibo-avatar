@@ -82,7 +82,7 @@ Press **Stop** on the Skills page, then run the same file with `undo`. Restart J
 | `Sapphire Avatar is running` | Press **Stop** on the Skills page first. |
 | Jibo keeps saying `Looking for Sapphire Plugin…` | Check that the plugin is on and the device is added, and that your firewall lets Python in. Then give him the computer's address: add it after `apply`, for example `sh install-on-jibo.sh <robot ip> apply 192.168.1.20`. On Windows, run `Install_on_Jibo.bat <robot ip> apply 192.168.1.20` in a terminal. |
 | He speaks but never hears you | Restart Jibo once after installing: `check` tells you if he still needs it. Then check that **Ears on** is set. |
-| Live video is less smooth than you expect | The 2018 software has no live video, so Jibo sends photos one after another instead. |
+| Live video is slow, like a row of photos | On a Jibo with 2018 software, restart him once after installing, then run `check`: it says whether live video is possible. If not, he sends photos one after another instead. |
 | His motors do not move | Press **Re-Index** in the device's Body settings. |
 | Anything else | Sapphire's log has lines starting with `[JIBO]` that say what happened. |
 
@@ -92,6 +92,7 @@ Ports, if you need them for a firewall: TCP 8797 on the computer with Sapphire (
 
 - adds one folder, `/opt/jibo/Jibo/Skills/sapphire-avatar`
 - adds two lines to `/etc/asound.conf`, so that skills may use the microphone. The original is kept in `/var/jibo/sapphire-avatar-backup`
+- on 2018 software only: adds two GStreamer plugins to `/usr/lib/gstreamer-1.0`, because his live video needs them
 - writes `/var/jibo/sapphire-avatar.json` with your computer's address, only if you gave it or Jibo's firewall would hide the computer from him
 
 No other skill, service or setting is changed. `undo` takes all of it back.
@@ -100,7 +101,7 @@ Jibo's own software is not in this package. The skill uses the SDK that is alrea
 
 ## For developers
 
-The plugin is the top folder; the skill and its installer are in `robot/src`. `robot/sapphire-avatar.tar.gz` is what is sent to the robot: `install.sh` and `skill/` from `robot/src`, packed.
+The plugin is the top folder; the skill and its installer are in `robot/src`. `robot/sapphire-avatar.tar.gz` is what is sent to the robot: `install.sh`, `skill/` and `gst/` from `robot/src`, packed.
 
 Sapphire's image server can start and stop together with Jibo. This is off unless you set it up: see the top of `sdserver.py`.
 
@@ -108,4 +109,4 @@ This is a community project, not made or supported by Jibo Inc. or by Sapphire's
 
 ## License
 
-[MIT](LICENSE), copyright (c) 2026 ZetoMan666. This covers the files in this repository, not the software already on your Jibo.
+[MIT](LICENSE), copyright (c) 2026 ZetoMan666. This covers the files in this repository, not the software already on your Jibo, and not the two GStreamer plugins in `robot/src/gst`. Those are open source under the LGPL, taken unchanged from Ubuntu 16.04; `robot/src/gst/README.txt` says where their source code is.

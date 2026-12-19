@@ -4,7 +4,8 @@
 #   sh install.sh apply [pc]      install or update the skill ([pc]: address of the computer with Sapphire, if he cannot find it)
 #   sh install.sh undo            take the skill off again
 # What it changes: one new folder in Jibo's Skills, one permission in /etc/asound.conf (backed up first), one backup folder
-# in /var/jibo, and with [pc] /var/jibo/sapphire-avatar.json. No other skill, service or setting is changed.
+# in /var/jibo, with [pc] /var/jibo/sapphire-avatar.json, and on 2018 software two open source GStreamer plugins that his
+# live video needs. No other skill, service or setting is changed.
 VERSION=$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$(dirname "$0")/skill/package.json" 2>/dev/null | head -n 1)
 MODE=${1:-check}
 PC=$2
@@ -95,10 +96,50 @@ same_files() {                             # every file of ours is there, unchan
   (cd "$HERE/skill" && find . -type f) | while read -r f; do cmp -s "$HERE/skill/$f" "$1/$f" || echo "$f"; done | grep -q . && return 1
   return 0
 }
+# Live video: 2019 software streams by itself; 2018 software can too, but lacks two plugins of its GStreamer 1.8.2
+#   own = nothing to do; ready = the plugins are there; missing = apply adds them; photos = not possible here
+GST=$ROOT/usr/lib/gstreamer-1.0
+GSTLIST=$BK/gstreamer.added
+video_state() {
+  L=$ROOT/usr/lib/libJiboMediaService.so
+  [ -n "$ROOT" ] || L=$(ldd /usr/local/bin/jibo-lps-service 2>/dev/null | awk '/libJiboMediaService/ {print $3}')
+  [ -f "$L" ] || { echo photos; return; }
+  grep -aq '/media/streaming/start' "$L" && { echo own; return; }
+  grep -aq '/media/stream/' "$L" || { echo photos; return; }
+  [ -f "$GST/libgstmatroska.so" ] && [ -f "$GST/libgstvorbis.so" ] && { echo ready; return; }
+  [ -f "$ROOT/usr/lib/libgstreamer-1.0.so.0.802.0" ] && [ -f "$HERE/gst/libgstmatroska.so" ] || { echo photos; return; }
+  ls "$ROOT"/usr/share/gstreamer-1.0/registry.* >/dev/null 2>&1 && { echo photos; return; }     # a fixed plugin list: not ours to change
+  echo missing
+}
+gst_works() { [ -n "$ROOT" ] || { gst-inspect-1.0 webmmux && gst-inspect-1.0 vorbisenc; } >/dev/null 2>&1; }
+gst_remove() {                             # only files we added that are still ours
+  [ -f "$GSTLIST" ] || return 0
+  open_disk "$GST" || return 1
+  while read -r sum f; do
+    [ "$(md5sum "$GST/$f" 2>/dev/null | awk '{print $1}')" = "$sum" ] && rm -f "$GST/$f"
+  done < "$GSTLIST"
+  close_disk; rm -f "$GSTLIST"
+}
+gst_add() {
+  for f in libgstmatroska.so libgstvorbis.so; do
+    [ -f "$GST/$f" ] || echo "$(md5sum "$HERE/gst/$f" | awk '{print $1}') $f"
+  done > "$GSTLIST.new"
+  cat "$GSTLIST.new" >> "$GSTLIST" || return 1
+  open_disk "$GST" || return 1
+  R=0
+  while read -r sum f; do
+    cp "$HERE/gst/$f" "$GST/.$f.new" && chmod 755 "$GST/.$f.new" && cmp -s "$HERE/gst/$f" "$GST/.$f.new" \
+      && mv -f "$GST/.$f.new" "$GST/$f" || { rm -f "$GST/.$f.new"; R=1; break; }
+  done < "$GSTLIST.new"
+  rm -f "$GSTLIST.new"
+  close_disk
+  [ $R = 0 ] && gst_works
+}
 leave() { rm -rf "$NEW"; close_disk; }
 
 MIC=$(mic_state)
 HAVE=$(version_of "$DEST")
+VIDEO=$(video_state)
 
 case "$MODE" in
 check)
@@ -111,6 +152,11 @@ check)
     closed) say "  microphone:  apply will allow skills to use it" ;;
     *)      say "  microphone:  unknown sound settings: Jibo will speak and move, but not hear you" ;;
   esac
+  case $VIDEO in
+    own|ready) say "  live video:  yes" ;;
+    missing)   say "  live video:  apply will add two open source GStreamer plugins that this older software lacks" ;;
+    *)         say "  live video:  not on this software: photos one after another instead" ;;
+  esac
   if [ -f "$PCFILE" ]; then say "  computer:    $(sed -n 's/.*"pc": *"\([^"]*\)".*/\1/p' "$PCFILE")"
   elif firewalled; then say "  computer:    his firewall hides it; apply will write down the address of this computer"
   else say "  computer:    Jibo will find it by himself"; fi
@@ -118,7 +164,7 @@ check)
   elif same_files "$DEST"; then say "  skill:       $HAVE is installed"
   else say "  skill:       $HAVE is installed; apply will replace it with $VERSION"; fi
   running && say "  now:         the skill is running: stop it before apply or undo"
-  [ -f "$PENDING" ] && say "  restart:     Jibo has to be restarted once before he can hear you"
+  [ -f "$PENDING" ] && say "  restart:     Jibo has to be restarted once"
   [ -n "$SDK" ] || die "this Jibo's software does not fit the skill (it needs SDK 13 or 15). Nothing was changed."
   say "OK: ready."
   ;;
@@ -162,6 +208,16 @@ apply)
     say "Microphone: skills may use it now (backup: $BK/asound.conf)"
   fi
 
+  # 2b. 2018 software: what his live video lacks. Without it the skill still works, with photos.
+  if [ "$VIDEO" = missing ]; then
+    if gst_add; then
+      : > "$PENDING"
+      say "Live video: the two GStreamer plugins are in (undo takes them off)"
+    else
+      gst_remove; say "NOTE: the plugins for live video did not work here and were taken off again. Live video will be photos."
+    fi
+  fi
+
   # 3. switch: the old one aside, the new one in
   rm -rf "$OLD"
   if [ -d "$DEST" ]; then
@@ -191,7 +247,11 @@ apply)
 
 undo)
   running && die "Sapphire Avatar is running. Press Stop on http://<robot>:8779, then run undo again. Nothing was changed."
-  [ -d "$DEST" ] || [ -f "$BK/asound.conf" ] || die "Sapphire Avatar is not installed. Nothing was changed."
+  [ -d "$DEST" ] || [ -f "$BK/asound.conf" ] || [ -f "$GSTLIST" ] || die "Sapphire Avatar is not installed. Nothing was changed."
+  if [ -f "$GSTLIST" ]; then
+    gst_remove || die "the plugins for live video could not be taken off. Run undo again."
+    say "Live video plugins: taken off"
+  fi
   if [ -f "$BK/asound.conf" ]; then
     if cmp -s "$ASOUND" "$BK/asound.conf.ours"; then
       put_asound "$BK/asound.conf" && cmp -s "$ASOUND" "$BK/asound.conf" || die "asound.conf could not be put back. Run undo again."
