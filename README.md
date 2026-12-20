@@ -13,6 +13,52 @@ They talk to each other over your home network only.
 
 > **Status:** this is a community plugin. I am currently working towards making it an official Sapphire plugin.
 
+## Screenshots
+
+Click a picture to see it full size. The robot's name and address are covered, and the camera's picture is blurred.
+
+**The test page** (Apps > Jibo Avatar), to try each of Jibo's parts by hand:
+
+| Voice | Body |
+|---|---|
+| [![Voice](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/app-voice.png)](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/app-voice.png) | [![Body](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/app-body.png)](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/app-body.png) |
+
+| Eye | Camera |
+|---|---|
+| [![Eye](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/app-eye.png)](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/app-eye.png) | [![Camera](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/app-camera.png)](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/app-camera.png) |
+
+| Light Ring | Ears |
+|---|---|
+| [![Light Ring](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/app-light-ring.png)](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/app-light-ring.png) | [![Ears](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/app-ears.png)](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/app-ears.png) |
+
+<details>
+<summary><b>The device's settings</b> (8 tabs)</summary>
+
+| Status | Ears |
+|---|---|
+| [![Status](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/device-status.png)](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/device-status.png) | [![Ears](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/device-ears.png)](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/device-ears.png) |
+
+| Camera | Body |
+|---|---|
+| [![Camera](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/device-camera.png)](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/device-camera.png) | [![Body](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/device-body.png)](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/device-body.png) |
+
+| Voice | Touch |
+|---|---|
+| [![Voice](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/device-voice.png)](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/device-voice.png) | [![Touch](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/device-touch.png)](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/device-touch.png) |
+
+| Light Ring | Eye |
+|---|---|
+| [![Light Ring](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/device-light-ring.png)](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/device-light-ring.png) | [![Eye](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/device-eye.png)](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/device-eye.png) |
+
+</details>
+
+<details>
+<summary><b>The skill on Jibo's own web page</b></summary>
+
+[![The Sapphire Avatar skill in the list of skills](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/robot-skills-page.png)](https://raw.githubusercontent.com/ZetoMan666/sapphire-jibo-avatar/screenshots/robot-skills-page.png)
+
+</details>
+
 ## What you need
 
 - **Sapphire 2.16 or newer**, working on your Windows or Linux computer, with a voice and speech recognition set up.
