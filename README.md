@@ -16,7 +16,7 @@ They talk to each other over your home network only.
 - **Sapphire 2.16 or newer**, working on your Windows or Linux computer, with a voice and speech recognition set up.
 - A Jibo with **root SSH access**, and its root password. This package does not unlock a robot.
 - Jibo's Skills page opening at `http://<robot ip>:8779`.
-- Jibo software with **SDK 15** (2019), or **SDK 13** (2018). Run `check` to find out: it changes nothing. Other versions are refused.
+- Any Jibo software that has what the skill needs. Run `check` to find out: it changes nothing, and names anything that is missing. Tested on the 2018 software (SDK 13) and the 2019 software (SDK 15).
 - Jibo and the computer on the same network.
 - Windows 10 or 11, macOS or Linux to run the robot installer.
 - If Sapphire runs inside WSL: Python for Windows as well ([python.org](https://www.python.org)).
@@ -78,7 +78,7 @@ Press **Stop** on the Skills page, then run the same file with `undo`. Restart J
 | `Connection refused` or `timed out` | Check the IP address, that Jibo is on, and that SSH access is enabled. |
 | `Permission denied` | The root password is wrong. |
 | `REMOTE HOST IDENTIFICATION HAS CHANGED` | Normal if another robot or device had this address before. If you are sure it is your Jibo, run `ssh-keygen -R <robot ip>` and try again. |
-| `software does not fit the skill` | This Jibo has another SDK than 13 or 15. The skill cannot run on it. |
+| `does not have what the skill needs` | This Jibo's software is too old: the message names the missing parts. Nothing was changed. |
 | `Sapphire Avatar is running` | Press **Stop** on the Skills page first. |
 | Jibo keeps saying `Looking for Sapphire Plugin…` | Check that the plugin is on and the device is added, and that your firewall lets Python in. Then give him the computer's address: add it after `apply`, for example `sh install-on-jibo.sh <robot ip> apply 192.168.1.20`. On Windows, run `Install_on_Jibo.bat <robot ip> apply 192.168.1.20` in a terminal. |
 | He speaks but never hears you | Restart Jibo once after installing: `check` tells you if he still needs it. Then check that **Ears on** is set. |

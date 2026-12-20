@@ -30,12 +30,24 @@ case "$MODE" in check|apply|undo) ;; *) die "use: check, apply or undo" ;; esac
 [ -d "$SKILLS" ] || die "no Skills folder at $SKILLS: is this a Jibo? Nothing was changed."
 case "$PC" in *[!A-Za-z0-9.:-]*) die "'$PC' is not an address. Nothing was changed." ;; esac
 
-# Jibo's SDK is not in this package: every Jibo already has it, inside his own skills. We need version 13 (2018)
-# or 15 (2019), with his
-# animations. His main skill first, then any other.
-sdk_ok() {
-  case "$(version_of "$1/jibo")" in 13.*|15.*) ;; *) return 1 ;; esac
-  [ -f "$1/jibo-anim-db-animations/animdb.json" ] && [ -f "$1/ws/package.json" ]
+# Jibo's SDK is not in this package: every Jibo already has it, inside his own skills. Any version will do that has what the
+# skill uses; what is missing is named. Run for real on SDK 13 (2018) and 15 (2019). His main skill first, then any other.
+sdk_lacks() {                              # $1 = a node_modules folder; prints what the skill would miss
+  [ -f "$1/jibo/package.json" ] || { echo "Jibo's SDK"; return; }
+  [ -f "$1/jibo-anim-db-animations/animdb.json" ] || echo "animations"
+  [ -f "$1/ws/package.json" ] || echo "websockets"
+  has() { grep -qF "$2" "$1" 2>/dev/null; }
+  E=$1/jibo-expression-client/lib/jibo-expression-client.js
+  for w in indexRobot acquireTarget centerRobot setAttentionMode; do has "$E" "$w" || { echo "motors"; break; }; done
+  has "$E" setLEDColor || echo "light ring"
+  has "$1/jibo/lib/jibo.js" PlayAnimation || echo "eye and gestures"
+  has "$1/jibo-service-clients/lib/jibo-service-clients.js" getTouchState || echo "head touch"
+}
+sdk_ok() { [ -z "$(sdk_lacks "$1")" ]; }
+tested() { case "$(version_of "$SDK/jibo")" in 13.*|15.*) return 0 ;; *) return 1 ;; esac; }
+no_go() {
+  N=$SKILLS/@be/be/node_modules; V=$(version_of "$N/jibo")
+  die "this Jibo's software (SDK ${V:-unknown}) does not have what the skill needs: $(sdk_lacks "$N" | tr '\n' ',' | sed 's/,$//; s/,/, /g'). Nothing was changed."
 }
 SDK=
 for d in "$SKILLS/@be/be/node_modules" "$SKILLS"/*/node_modules; do
@@ -146,7 +158,7 @@ check)
   say "Sapphire Avatar $VERSION: check only, nothing is changed"
   say "  robot:       $(hostname)"
   if [ -n "$SDK" ]; then say "  SDK:         $(version_of "$SDK/jibo"), in $(dirname "$SDK" | sed "s|^$SKILLS/||")"
-  else say "  SDK:         version 13 or 15 not found (his main skill has: $(version_of "$SKILLS/@be/be/node_modules/jibo"))"; fi
+  else say "  SDK:         $(version_of "$SKILLS/@be/be/node_modules/jibo"): not enough for the skill"; fi
   case $MIC in
     open)   if mic_waits; then say "  microphone:  switched on at the next start: RESTART JIBO once"; else say "  microphone:  skills may use it"; fi ;;
     closed) say "  microphone:  apply will allow skills to use it" ;;
@@ -165,12 +177,13 @@ check)
   else say "  skill:       $HAVE is installed; apply will replace it with $VERSION"; fi
   running && say "  now:         the skill is running: stop it before apply or undo"
   [ -f "$PENDING" ] && say "  restart:     Jibo has to be restarted once"
-  [ -n "$SDK" ] || die "this Jibo's software does not fit the skill (it needs SDK 13 or 15). Nothing was changed."
+  [ -n "$SDK" ] || no_go
+  tested || say "  note:        everything the skill needs is here, but nobody has tried it on this version yet"
   say "OK: ready."
   ;;
 
 apply)
-  [ -n "$SDK" ] || die "this Jibo's software does not fit the skill (it needs SDK 13 or 15). Nothing was changed."
+  [ -n "$SDK" ] || no_go
   running && die "Sapphire Avatar is running. Press Stop on http://<robot>:8779, then run apply again. Nothing was changed."
   FREE=$(df -Pk "$SKILLS" | awk 'NR==2{print $4}')
   [ "$FREE" -gt 51200 ] || die "less than 50 MB free on Jibo's disk. Nothing was changed."
