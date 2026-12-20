@@ -69,7 +69,7 @@ His settings are in **System > Devices > Jibo Avatar**. To try each part by hand
 
 ## Take it off
 
-Press **Stop** on the Skills page, then run the same file with `undo`. Restart Jibo once afterwards. Remove the plugin in Settings > Plugins.
+Press **Stop** on the Skills page, then run the same file with `undo`. Restart Jibo once afterwards. Remove the plugin in Settings > Plugins. Uninstalling it there also deletes what it saved, such as voice moods you tuned, so to update it install the new version over the old one instead.
 
 ## If something goes wrong
 
