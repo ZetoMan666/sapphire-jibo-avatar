@@ -30,7 +30,7 @@ import wave
 
 import numpy as np
 
-from . import regard
+from . import privacy, regard
 
 logger = logging.getLogger('plugins.jibo')
 
@@ -387,7 +387,7 @@ class Talk:
                     return {'ok': True, 'heard': '', 'accepted': False, 'chat': chat, 'taken_by': twin['who']}
             overheard = self.open
             if _WAKE_TEXT.match(heard) or _WAKE_START.match(heard):                 # the wake word in words: turn to you (and answer)
-                logger.info(f"[JIBO] {robot.friendly}: {heard!r} is the wake word in words (model peak "
+                logger.info(f"[JIBO] {robot.friendly}: {privacy.words(heard, robot)} is the wake word in words (model peak "
                             f"{getattr(robot.ears, 'score_peak', 0):.2f}): turns to you")
                 threading.Thread(target=regard.spoken_to, args=(robot, True), daemon=True, name='jibo-wake-turn').start()
             if overheard and _NOT_WORDS.match(heard):
@@ -415,7 +415,7 @@ class Talk:
             if on:                                       # go on from where he stopped looking, with the same question
                 pose = self.hunt['pose']
                 self.seek, cmd = dict(on[0], row=row, chat=chat), on[1]
-                logger.info(f"[JIBO] {robot.friendly}: goes on looking for {self.seek['ask'][:60]!r}: {cmd[1]}")
+                logger.info(f"[JIBO] {robot.friendly}: goes on looking for {privacy.words(self.seek['ask'], robot, 60)}: {cmd[1]}")
                 robot.keeping, robot.away = False, None
                 if abs((pose['yaw'] - robot.pose['yaw'] + 180) % 360 - 180) > 12 or abs(pose['pitch'] - robot.pose['pitch']) > 8:
                     h.motion.look_at(robot, regard.point(pose), wait=3)
@@ -510,7 +510,7 @@ class Talk:
         except Exception as e:
             out = {'ok': False, 'error': str(e)}
         heard = str(out.get('heard') or '')
-        logger.info(f"[JIBO] {robot.friendly}: heard {heard!r} accepted={bool(out.get('accepted'))}"
+        logger.info(f"[JIBO] {robot.friendly}: heard {privacy.words(heard, robot)} accepted={bool(out.get('accepted'))}"
                     + (f" error={out.get('error')}" if out.get('error') else ''))
         if out.get('handled'):                     # done on his screen (screen.py): no reply, he listens on
             self.engaged = True

@@ -13,6 +13,8 @@ import random
 import re
 import time
 
+from . import privacy
+
 logger = logging.getLogger('plugins.jibo')
 
 REMEMBER_S = 2 * 3600
@@ -93,7 +95,7 @@ def keep(robot, text):
             continue
         why = stale(robot, s)
         if why:
-            logger.info(f"[JIBO] {robot.friendly}: not murmured again ({why}): {s[:70]!r}")
+            logger.info(f"[JIBO] {robot.friendly}: not murmured again: {privacy.words(s[:70] + ' (' + why + ')', robot)}")
             continue
         out.append(s)
         w = _words(s)

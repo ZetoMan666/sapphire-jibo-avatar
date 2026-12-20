@@ -44,6 +44,7 @@ from . import senses as senses_mod
 from . import motion as motion_mod
 from . import touch as touch_mod
 from . import sleep as sleep_mod
+from . import privacy
 
 logger = logging.getLogger('plugins.jibo')
 
@@ -193,9 +194,9 @@ def web_pictures(query, count=2, max_bytes=1_500_000):
             results = web.search_bing_images(query, 4, 1, web._safesearch())
             fetch = web._fetch_any
     except Exception as e:
-        logger.info(f"[JIBO] web pictures for {query!r}: {e}")
+        logger.info(f"[JIBO] web pictures: {e}")
         return []
-    logger.info(f"[JIBO] web pictures for {query!r}: {len(results)} found" + (' (through Windows)' if _in_wsl() else ''))
+    logger.info(f"[JIBO] web pictures: {len(results)} found" + (' (through Windows)' if _in_wsl() else ''))
     pics = []
     for r in results:
         data = None
@@ -827,7 +828,7 @@ class Hub:
         if not path:
             return False
         out = robot.request({'type': 'eye', 'action': 'play', 'path': path, 'out': back, 'hold': 3000}, timeout=20)
-        logger.info(f"[JIBO] {robot.friendly}: emoji {name} on his eye ({why})"
+        logger.info(f"[JIBO] {robot.friendly}: emoji {privacy.words(name, robot)} on his eye ({why})"
                     + ('' if out.get('ok') else f" not shown: {out.get('error')}"))
         if out.get('ok'):
             self.motion.did(robot, f"showed the {name} emoji on your eye")
@@ -847,6 +848,11 @@ class Hub:
             threading.Thread(target=self.show_emoji, args=(robot, name, 'from your words'), daemon=True).start()
             robot.hint = (f"They asked to see a {what}: the {name} emoji is on your eye now. Say so briefly.", time.time())
             return None
+        if privacy.is_private(robot):                 # nothing from a private chat goes to the web
+            robot.hint = (f"They asked to see a {what}. Jibo has no {what} emoji, and this chat is private, so the web was "
+                          f"not searched. Say so briefly.", time.time())
+            logger.info(f"[JIBO] {robot.friendly}: no emoji for what they asked to see; private chat: the web is not searched")
+            return None
         query = what + (' emoji' if re.search(r'\bemoji', str(words), re.I) else '')
         box = []                                      # at most WEB_WAIT_S: his answer never waits long for the web
         th = threading.Thread(target=lambda: box.append(web_pictures(query)), daemon=True, name='jibo-web')
@@ -856,13 +862,13 @@ class Hub:
         if pics:
             robot.hint = (f"They asked to see a {what}. Jibo has no {what} emoji, so a picture of one from the web is "
                           f"with their words in the chat. Tell them it is on the screen; one short sentence.", time.time())
-            logger.info(f"[JIBO] {robot.friendly}: no emoji for {what!r}: {len(pics)} web picture(s) go to the chat")
+            logger.info(f"[JIBO] {robot.friendly}: no emoji for {privacy.words(what, robot)}: {len(pics)} web picture(s) go to the chat")
             from . import screen
-            screen.show(robot, [_pic_bytes(p) for p in pics], f'a {what} from the web')
+            screen.show(robot, [_pic_bytes(p) for p in pics], 'a picture from the web')
             return pics
         robot.hint = (f"They asked to see a {what}. Jibo has no {what} emoji and the web search found no picture. "
                       f"Say so briefly.", time.time())
-        logger.info(f"[JIBO] {robot.friendly}: no emoji and no web picture for {what!r}")
+        logger.info(f"[JIBO] {robot.friendly}: no emoji and no web picture for {privacy.words(what, robot)}")
         return None
 
     def picture(self, robot, kind='quick'):
@@ -1095,7 +1101,7 @@ class Hub:
         robot = self.robot_for(device_id)
         if robot is not None and any(t == text and time.time() - at < 10 for at, t in robot.feelings[-3:]):
             return False                              # the same one again (the stream, then core's whole-reply lane)
-        logger.info(f"[JIBO] {robot.friendly if robot else device_id}: feeling (not spoken): {text!r}")
+        logger.info(f"[JIBO] {robot.friendly if robot else device_id}: feeling (not spoken): {privacy.words(text, robot)}")
         if robot is not None:
             robot.feelings.append((time.time(), text))
             del robot.feelings[:-20]

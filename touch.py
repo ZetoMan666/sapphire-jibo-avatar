@@ -17,6 +17,8 @@ import random
 import threading
 import time
 
+from . import privacy
+
 logger = logging.getLogger('plugins.jibo')
 
 END_S = 0.7                     # no pad touched this long: the touch is over
@@ -307,7 +309,7 @@ class Touch:
         cur = self.hub.curious
         try:
             said = cur._turn(robot, text, images, soft=False)
-            logger.info(f"[JIBO] {robot.friendly}: {what}: {said[:100]!r}")
+            logger.info(f"[JIBO] {robot.friendly}: {what}: {privacy.words(said, robot, 100)}")
         except Exception as e:
             logger.info(f"[JIBO] {robot.friendly}: {what}: failed: {e}")
         finally:

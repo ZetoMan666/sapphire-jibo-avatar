@@ -22,7 +22,7 @@ import random
 import threading
 import time
 
-from . import fresh, regard
+from . import fresh, privacy, regard
 
 logger = logging.getLogger(__name__)
 
@@ -188,7 +188,7 @@ class Curious:
             logger.info(f"[JIBO] {robot.friendly}: " + ({'stir': f'noticed a {what} {where}', 'face': 'a face'}.get(kind)
                                                        or 'curious') + (f", looked {looked}" if looked else '')
                         + (' with a picture' if images else '')
-                        + (f": {said[:100]!r}" if said else ': kept it to himself'))
+                        + (f": {privacy.words(said, robot, 100)}" if said else ': kept it to himself'))
         except Exception as e:
             logger.info(f"[JIBO] {robot.friendly}: curious thought failed: {e}")
         finally:
@@ -220,7 +220,7 @@ class Curious:
             return ''
         chat, settings, why = voice.chat_for(robot.options or {}, robot.device_id)
         if settings is None:
-            logger.info(f"[JIBO] curious: no chat ({why})")
+            logger.info("[JIBO] curious: his chat cannot be opened now")
             return ''
         sp = voice.Speech(robot.device_id)
         robot.murmur, robot.curious_turn = soft, True

@@ -123,6 +123,16 @@ _SENT = re.compile(r'(?<=[.!?\u2026])\s+')
 _NORM = re.compile(r'[^a-z0-9]+')
 
 
+def _log_words(st, text):
+    """The text for the log; only its length when the chat is private (privacy.py)."""
+    try:
+        from plugins.jibo import privacy
+        h = _hub()
+        return privacy.words(text, h.robot_for(st['device']) if h is not None else None)
+    except Exception:
+        return f'({len(text)} characters)'
+
+
 def _not_again(st, words):
     """A sentence already said in this reply is not said again (2.58.2). After a tool call mid-answer the model can
     write its whole answer a second time and Sapphire speaks both (log 2026-12-18 17:05:22-25: iteration 2 repeated all
@@ -140,7 +150,7 @@ def _not_again(st, words):
             said.add(key)
         keep.append(part)
     if dropped:
-        logger.info(f"[JIBO] said already in this reply, not again: {' | '.join(d[:50] for d in dropped)!r}")
+        logger.info(f"[JIBO] said already in this reply, not again: {_log_words(st, ' | '.join(d[:50] for d in dropped))}")
     return ' '.join(keep)
 
 
@@ -241,7 +251,7 @@ def tts_chunk_text(event):
             except Exception as e:
                 logger.warning(f"[JIBO] feeling not kept: {e}")
         else:
-            logger.info(f"[JIBO] feeling (not spoken): {f!r}")
+            logger.info(f"[JIBO] feeling (not spoken): {_log_words(st, f)}")
     st['pending'].extend(done)
     if not _WORDS.search(words):
         event.tts_text = ''                                   # nothing left to say: this chunk is muted

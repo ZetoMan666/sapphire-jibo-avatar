@@ -9,8 +9,7 @@
 // actions is hidden. A Jibo Avatar window is known by our own setting fields in it (OUR_FIELDS).
 // The Try rows of Jibo's own actions are hidden too (2026-12-15, user: Apps > Jibo Avatar does all of that better). Only
 // hidden in this window: the actions stay in device_driver.describe(), because the AI uses that same list.
-// Sapphire's "Sapphire may use this" switch is hidden on Ears, Camera and Body (2026-12-15, user: On/Off is all we need).
-// One found off is turned on, saved at once: hidden, it could not be turned on by hand.
+// Sapphire's "Sapphire may use this" switch on Ears, Camera and Body is left as Sapphire draws it (2.59.3; hidden before).
 // Voice tab (2026-12-11, user asked): "Jibo's volume" is a 1-10 slider that shows Jibo's own volume as he has it and
 // sets him as it moves (the number field stays, hidden, so Save stores the same value).
 // Camera tab (2026-12-15, user asked): Cameras on has the first line to itself, its text on the right of the switch.
@@ -56,7 +55,7 @@ function patch() {
     });
 }
 
-const SCRIPT_VERSION = '2.8.3';
+const SCRIPT_VERSION = '2.8.4';
 const NOTHING = 'Nothing to run yet.';
 
 function hideNothing() {
@@ -82,34 +81,6 @@ function hideTry() {
             const names = Array.from(block.querySelectorAll('[data-action]'), row => row.dataset.action);
             if (names.every(n => OUR_ACTIONS.has(n))) block.style.display = 'none';
         });
-    });
-}
-
-const MAY_USE = ['mic', 'camera', 'ptz'];
-function hideMayUse() {
-    ourModals().forEach(modal => {
-        const off = [];
-        MAY_USE.forEach(cap => {
-            const row = modal.querySelector(`.setting-row[data-key="lock.${cap}"]`);
-            if (!row || row.dataset.ja) return;
-            const box = row.querySelector('input[type="checkbox"]');
-            if (!box) return;
-            row.dataset.ja = '1';
-            row.style.display = 'none';
-            if (!box.checked) { box.checked = true; off.push([cap, row, box]); }     // Save reads the box too
-        });
-        const device = deviceOf(modal);
-        if (!off.length) return;
-        const back = () => off.forEach(([, row, box]) => { box.checked = false; row.style.display = ''; });
-        if (!device) { back(); return; }
-        fetch('/api/devices/' + encodeURIComponent(device), {
-            method: 'PUT', credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json',
-                       'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.content || '' },
-            body: JSON.stringify({ locked: Object.fromEntries(off.map(([cap]) => [cap, false])) }),
-        }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status);
-            console.log('[Jibo Avatar] the AI may now use: ' + off.map(([cap]) => cap).join(', ')); })
-            .catch(e => { back(); console.warn('[Jibo Avatar] "Sapphire may use this" not saved: ' + e.message); });
     });
 }
 
@@ -239,7 +210,6 @@ function soon() {
     requestAnimationFrame(() => { queued = false; try { patch(); } catch (e) { /* cosmetic only */ }
         try { hideNothing(); } catch (e) { /* cosmetic only */ }
         try { hideTry(); } catch (e) { /* the rows just stay */ }
-        try { hideMayUse(); } catch (e) { /* the switch just stays */ }
         try { cameraTab(); } catch (e) { /* Sapphire's own layout stays */ }
         try { touchTab(); } catch (e) { /* the switch still works */ }
         try { voiceTab(); } catch (e) { /* the plain field still works */ } });

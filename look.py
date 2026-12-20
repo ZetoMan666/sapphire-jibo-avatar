@@ -17,7 +17,7 @@ import logging
 import re
 import time
 
-from . import showpic, sight
+from . import privacy, showpic, sight
 
 logger = logging.getLogger(__name__)
 
@@ -205,7 +205,7 @@ def go_on(talk):
     opts = robot.options or {}
     if what == 'done' or hub is None or opts.get('camera_enabled') is False or what != 'closer' and opts.get('body_enabled') is False:
         if s and s['n']:
-            logger.info(f"[JIBO] {robot.friendly}: looked {s['n']} more time(s) for: {s['ask'][:60]!r}"
+            logger.info(f"[JIBO] {robot.friendly}: looked {s['n']} more time(s) for: {privacy.words(s['ask'], robot, 60)}"
                         + (' (stopped by the wake word)' if s['stop'] else ''))
         keep_hunt(talk, found=found(robot))
         talk.seek = None
@@ -221,7 +221,7 @@ def go_on(talk):
         settled(robot)
     images = pictures(hub, robot, 'detail' if what == 'closer' else 'quick')
     if s['stop'] or talk.state != 'busy' or not images or not voice._take_slot(s['row']['id']):
-        logger.info(f"[JIBO] {robot.friendly}: stops looking for: {s['ask'][:60]!r} ({'the wake word' if s['stop'] else 'no picture' if not images else 'busy'})")
+        logger.info(f"[JIBO] {robot.friendly}: stops looking for: {privacy.words(s['ask'], robot, 60)} ({'the wake word' if s['stop'] else 'no picture' if not images else 'busy'})")
         keep_hunt(talk)
         talk.seek = None
         return False

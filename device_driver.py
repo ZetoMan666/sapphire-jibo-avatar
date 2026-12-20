@@ -28,6 +28,7 @@ import time
 
 from . import fresh
 from . import jibo_hub
+from . import privacy
 from . import ring_talk
 from . import sounds
 from . import curious as curious_mod
@@ -593,10 +594,12 @@ def _eye(device, config, action, value):
 
 
 def run(device, capability, action, value, config, secrets, call_tool):
-    told, ok = _run(device, capability, action, value, config)
+    told, ok = _run(device, capability, action, value, privacy.allowed(device['id'], config))
+    hub = jibo_hub.running()
+    robot = hub.robot_for(device['id']) if hub else None
     words = told.get('text') if isinstance(told, dict) else told
-    logger.info(f"[JIBO] {device['label']}: asked for {capability} {action} {str(value or '')[:60]}".rstrip()
-                + f" -> {'done' if ok else 'NOT done'}: {str(words)[:120]}")
+    logger.info(f"[JIBO] {device['label']}: asked for {capability} {action} {privacy.words(value, robot, 60) if value else ''}".rstrip()
+                + f" -> {'done' if ok else 'NOT done'}: {privacy.words(words, robot, 120)}")
     return told, ok
 
 
@@ -661,6 +664,7 @@ def tend(device, config, secrets, present, leaving):
             if not hub.bound:
                 jibo_hub.stop()
         return
+    config = privacy.allowed(device['id'], config)   # a part Sapphire may not use is off for everything he does
     try:
         from . import context
         context.ensure(device['id'], config)     # the Jibo note in his chat's Custom Context, once

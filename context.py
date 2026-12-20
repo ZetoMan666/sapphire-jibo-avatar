@@ -107,7 +107,7 @@ def ensure(device_id, config):
         from core.devices import voice
         chat, settings, why = voice.chat_for(config, device_id)      # makes the chat if it is not there yet
         if settings is None:
-            logger.info(f"[JIBO] Custom Context not added: {why}")
+            logger.info("[JIBO] Custom Context not added: his chat cannot be opened now")
             return
         ctx = str(settings.get('custom_context') or '').replace('\r\n', '\n')
         wrote = str(settings.get(WROTE) or '')
@@ -124,12 +124,12 @@ def ensure(device_id, config):
             if ours:
                 patch, what = {WROTE: new, 'custom_context': ctx.replace(ours, new, 1)}, 'brought up to date in'
             else:
-                logger.info(f"[JIBO] the Jibo note in the chat '{chat}' was edited or removed by you: left as it is")
+                logger.info("[JIBO] the Jibo note in his chat was edited or removed by you: left as it is")
         if patch and not voice._system().llm_chat.session_manager.set_named_chat_settings(chat, patch):
             return                              # could not be saved now: the next tend tries again
         _done[named] = new
         if what:
-            logger.info(f"[JIBO] the Jibo note was {what} the Custom Context of the chat '{chat}' "
+            logger.info(f"[JIBO] the Jibo note was {what} the Custom Context of his chat "
                         "(edit or remove it there as you like; then it is left alone)")
     except Exception as e:
         logger.warning(f"[JIBO] Custom Context not added: {e}")
