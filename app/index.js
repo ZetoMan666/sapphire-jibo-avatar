@@ -6,9 +6,10 @@
 // brings him back to center (user rules 2026-12-11; the plugin does the going home when the test ends).
 // v2 step 6: the Voice (her own voice from Jibo's speaker; Stop, or leaving the page, cuts it).
 // v2 step 5: the Cameras (left live video on/off, one left or right photo; one at a time, Jibo's media service runs one job).
-// PAGE_VERSION shows at the bottom: Sapphire and the browser keep this script once loaded, so after an update the
+// The bottom line shows the plugin's version and that of the skill on the picked Jibo (2.59.4, user). PAGE_VERSION is the
+// tooltip on it: Sapphire and the browser keep this script once loaded, so after an update the
 // page needs a hard refresh (Ctrl+Shift+R) - the number tells which copy is on screen.
-const PAGE_VERSION = '2.19.0';
+const PAGE_VERSION = '2.19.1';
 // A test runs only while this page is open AND looked at. It ends when you
 //   - leave the page (Sapphire calls cleanup)          - switch this page's own tabs
 //   - switch browser tabs or minimise (visibilitychange) - close the window (pagehide)
@@ -788,14 +789,21 @@ function drawDevices() {
     one.textContent = devices.length === 1 && d ? (d.here ? `${d.label}: ${d.robot} at IP: ${d.address}` : `${d.label}: not here`) : '';
 }
 
-let lastKey = '';
+let lastKey = '', pluginVersion = '';
+function drawVersion() {                   // "Vers 2.59.4 Skill 2.19.0"; no Jibo here = no skill to name
+    const d = devices.find(x => x.device === device);
+    $('#ja-version').textContent = [pluginVersion && `Vers ${pluginVersion}`, d && d.here && d.skill && `Skill ${d.skill}`].filter(Boolean).join(' ');
+}
+
 function refresh() {
     get('robots').then(j => {
         devices = j.devices || [];
-        const key = JSON.stringify(devices);
+        pluginVersion = j.version || '';
+        const key = JSON.stringify([pluginVersion, devices]);
         if (key === lastKey) return;
         lastKey = key;
         drawDevices();
+        drawVersion();
         if (!testing) drawPane();
     }).catch(e => say(e.message, true));
 }
@@ -861,9 +869,9 @@ export function render(container) {
             <div class="ja-tabs" style="border-bottom:1px solid var(--border);margin-bottom:14px"><button type="button" class="${tab === 'ring' ? 'active' : ''}" data-tab="ring">Light Ring</button><button type="button" class="${tab === 'eye' ? 'active' : ''}" data-tab="eye">Eye</button><button type="button" class="${tab === 'ears' ? 'active' : ''}" data-tab="ears">Ears</button><button type="button" class="${tab === 'camera' ? 'active' : ''}" data-tab="camera">Camera</button><button type="button" class="${tab === 'voice' ? 'active' : ''}" data-tab="voice">Voice</button><button type="button" class="${tab === 'body' ? 'active' : ''}" data-tab="body">Body</button></div>
             <div id="ja-pane"></div>
             <div id="ja-msg" class="text-muted" style="margin-top:12px;min-height:1.4em"></div>
-            <div class="text-muted" style="margin-top:24px;font-size:11px;text-align:right">Version: ${PAGE_VERSION}</div>
+            <div id="ja-version" class="text-muted" title="Page ${PAGE_VERSION}" style="margin-top:24px;font-size:11px;text-align:right"></div>
         </div>`;
-    $('#ja-device').addEventListener('change', e => { if (testing) stopTest('another device was picked'); device = e.target.value; drawPane(); });
+    $('#ja-device').addEventListener('change', e => { if (testing) stopTest('another device was picked'); device = e.target.value; drawVersion(); drawPane(); });
     container.querySelectorAll('.ja-tabs button').forEach(b => b.addEventListener('click', () => {
         if (b.dataset.tab === tab) return;
         if (testing) stopTest('the tab was switched');

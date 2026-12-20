@@ -66,9 +66,10 @@ def robots(**_):
     for dev_id, (label, ring_on, eye_on, ears_on, cam_on, voice_on, _vol, body_on) in _devices().items():
         r = hub.robot_for(dev_id) if hub else None
         out.append({'device': dev_id, 'label': label, 'here': bool(r), 'robot': r.name if r else '',
-                    'address': r.addr if r else '', 'lib': r.lib if r else '', 'ring_on': ring_on, 'eye_on': eye_on,
+                    'address': r.addr if r else '', 'lib': r.lib if r else '', 'skill': r.version if r else '', 'ring_on': ring_on, 'eye_on': eye_on,
                     'ears_on': ears_on, 'camera_on': cam_on, 'voice_on': voice_on, 'body_on': body_on})
-    return {'devices': out, 'hub': bool(hub)}
+    from plugins.jibo import jibo_hub
+    return {'devices': out, 'hub': bool(hub), 'version': jibo_hub.VERSION}
 
 
 def _num(query, key, lo, hi, default):
