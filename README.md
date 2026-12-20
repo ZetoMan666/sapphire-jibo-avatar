@@ -11,6 +11,8 @@ There are two halves, and both are in this package:
 
 They talk to each other over your home network only.
 
+> **Status:** this is a community plugin. I am currently working towards making it an official Sapphire plugin.
+
 ## What you need
 
 - **Sapphire 2.16 or newer**, working on your Windows or Linux computer, with a voice and speech recognition set up.
